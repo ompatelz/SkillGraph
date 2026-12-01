@@ -1,20 +1,29 @@
 # SkillGraph status
 
-**Last verified 1 December 2026 · Phase 0 source audit and preregistration.**
+**1 December 2026 · Synthetic lab and experiment runner**
 
 | Area | Verified state |
 | --- | --- |
-| Research specification | The [protocol](PROTOCOL.md) records the learner-disjoint split, prediction-time contract, shared event cohort, selection and evaluation rules. It precedes model fitting and final test access. |
-| EdNet | Official Riiid README, primary paper and license checked. Both official payloads were reachable. A 256 KiB KT1 ZIP prefix yielded three interaction headers and 373 rows for bounded, aggregate diagnostics. The full Contents ZIP was read in memory and hashed. See the [dataset card](DATASET_CARD.md) for exact sources, hashes and limitations. |
-| ASSISTments | Official original and corrected-collapsed listings and the E-TRIALS catalog and terms checked. A transient 256 KiB check confirmed the corrected file's first 1,472 complete rows and schema. The written-agreement procedure for further use remains open. |
-| Local runtime | Windows `uv 0.12.7` resolved and ran CPython `3.12.9` with `uv run --no-project --offline --python 3.12 python --version`. The bounded probes used this interpreter and standard-library tools. Project dependency locking and CI are outside the scope of this audit. |
-| Experiments and Pages | This audit produced no benchmark runs, model fits, metrics, or Pages deployment. Public Pages is reserved for synthetic data and artifacts. |
+| Experiment | Seed 42 generated 5,768 responses for 240 simulated learners. The default 70/15/15 learner split placed 871 responses from 36 learners in the test cohort. Five CPU models produced a probability for every test event. |
+| Reproducibility | The lockfile fixes dependencies, including the optional CPU recurrent model. Local checks covered causal prediction, learner resets, multi-skill deduplication, unknowns, masked sequence padding, evaluation, and report privacy. |
+| Browser | Eight Chromium tests exercise the replay, keyboard activation, four mobile and tablet widths, recovery from a missing report, synthetic-only display, and a 100 KiB payload budget. The five page assets total about 54 KiB before compression. |
+| Research | EdNet KT1 is the provisional study dataset. The [data card](DATASET_CARD.md) records official release evidence, the companion metadata hash, and initial interaction audits. The [protocol](PROTOCOL.md) specifies the planned bundle-aware study. |
+| ASSISTments | The corrected file is technically accessible and the adapter passed tests on authored examples. E-TRIALS lists written-agreement conditions. Further use awaits clarification for that release. |
 
-## Next gates
+## Synthetic results
 
-1. **Synthetic implementation and validation · planned.** Use Python 3.12 with `uv` and a committed dependency lock when the project runtime exists. Verify deterministic learner splits, canonical event reconstruction, tie-group replay, prediction invariance under current/future label changes, training-only fit, shared evaluation keys and hand-checked metrics in a synthetic CPU run. Cite the actual local and CI runs here when available.
-2. **EdNet release freeze · pending.** Acquire the complete official KT1 archive into ignored local storage, pin its digest against acquisition metadata and pair it with the verified Contents file. Verify member identities, response joins, duplicate keys, invalid values, tag coverage, bundle order and when previous-group outcomes become observable. Freeze the local learner manifest and report aggregate attrition. If the order gate fails, continue synthetic work and amend the real-data source or estimand before any held-out evaluation.
-3. **Real-data comparison · planned.** Validate the prevalence, item and causal history baselines first. Add BKT and a small DKT-style model where the cohort and timing semantics support them. Run validation-only calibration and paired learner bootstrap under the protocol, then report the frozen test comparison with denominators and limitations.
-4. **ASSISTments fallback or external robustness · conditional.** Clarify the exact written-agreement procedure and permissions for aggregate publication, then verify corrected-file identity, duplicate and ordering semantics before adopting that release. A dataset switch changes the population and response target and requires a dated protocol amendment.
+| Model | Log loss | Brier | ROC-AUC |
+| --- | ---: | ---: | ---: |
+| Global prior | 0.6833 | 0.2451 | 0.5000 |
+| Item prior | 0.6717 | 0.2394 | 0.5993 |
+| History logistic | 0.6436 | 0.2263 | 0.6565 |
+| Bayesian knowledge tracing | 0.6573 | 0.2328 | 0.6296 |
+| Deep knowledge tracing | 0.6648 | 0.2358 | 0.6168 |
 
-Questions still open are the full KT1 archive hash, episode completion and cross-group label availability, whole-release attrition and duplicate handling coverage, and the exact use terms for the ASSISTments corrected file. There is no confirmed professor involvement, institutional approval, or live learner study.
+Reproduce with `uv run --locked --extra recurrent skillgraph demo --recurrent --output runs/synthetic.json`. These scores describe the synthetic generator and the fixed seed, with local CPU Torch 2.15.0. Real-student performance and educational impact require separate evidence.
+
+## Real-data gates
+
+1. Validate the local EdNet KT1 archive against its reported release size, freeze the complete digests, and reproduce the audit on the predeclared learner subset. Keep learner IDs and per-event data local.
+2. Establish when earlier bundle responses became available. Implement group-aware replay and test that changing any response in the active group leaves all of its predictions unchanged.
+3. Complete the planned training and separate calibration protocol before touching the frozen real-data test cohort. Report uncertainty and observed limitations with the corresponding aggregate artifacts.
