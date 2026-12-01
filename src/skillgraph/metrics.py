@@ -54,15 +54,21 @@ def summarize(events: Sequence[Event], scores: FloatArray, history: list[int]) -
     # Equal-width bins. A score of exactly 1 belongs to the final bin.
     indices = np.minimum((scores * 10).astype(int), 9)
     calibration = []
+    calibration_gap = 0.0
     for index in range(10):
         mask = indices == index
+        predicted = _mean_or_none(scores[mask])
+        observed = _mean_or_none(labels[mask])
+        count = int(mask.sum())
+        if predicted is not None and observed is not None:
+            calibration_gap += count * abs(predicted - observed)
         calibration.append(
             {
                 "lower": index / 10,
                 "upper": (index + 1) / 10,
-                "events": int(mask.sum()),
-                "mean_prediction": _mean_or_none(scores[mask]),
-                "observed_rate": _mean_or_none(labels[mask]),
+                "events": count,
+                "mean_prediction": predicted,
+                "observed_rate": observed,
             }
         )
     return {
@@ -74,6 +80,7 @@ def summarize(events: Sequence[Event], scores: FloatArray, history: list[int]) -
             else None,
             "learner_mean_log_loss": _mean_by_learner(losses, groups),
             "learner_mean_brier": _mean_by_learner(brier, groups),
+            "ece": calibration_gap / len(events),
         },
         "calibration": calibration,
         "slices": slices,

@@ -50,7 +50,17 @@ uv run --locked skillgraph evaluate data/events.csv --output runs/validation.jso
 
 Local evaluation defaults to validation and produces aggregate metrics only. Review the [dataset card](docs/DATASET_CARD.md) and freeze the protocol before evaluating an external held-out test cohort. Keep source data and outputs in the ignored `data/` and `runs/` directories.
 
+For a synthetic example of probability calibration, add `--calibrate` to the demo command. It fits a sigmoid on a reserved third of validation learners and reports raw and calibrated metrics on the same synthetic test cohort.
+
 The corrected ASSISTments adapter accepts `--format assistments` and includes aggregate input counts in the report. Use it with an authorized local copy after checking the applicable terms. The [proposed EdNet study](docs/PROTOCOL.md) requires bundle-aware replay and its own data and evaluation gates.
+
+To reproduce the EdNet data audit using both official archives in local storage, run:
+
+```sh
+uv run --locked python -m skillgraph.ednet_audit --interactions data/ednet-kt1.zip --contents data/ednet-contents.zip --limit 10000 --output runs/ednet-audit.json
+```
+
+The audit reads ZIP members in place and writes aggregate counts and checksums. For the results and the boundary between presentation order and response availability, see the [dataset card](docs/DATASET_CARD.md).
 
 ## Verify changes
 
