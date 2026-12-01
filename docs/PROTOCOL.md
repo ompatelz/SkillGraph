@@ -1,6 +1,6 @@
 # Next-response evaluation protocol
 
-**Preregistered 1 December 2026, before fitting models or evaluating a held-out cohort.** The primary data decision is provisional pending the gates in the [dataset card](DATASET_CARD.md). This document freezes the analysis design. Source hashes, eligible cohorts and fitted artifacts will be frozen separately after acquisition and before final evaluation. Assumptions that fail the audit require a dated amendment before test access.
+**Preregistered 1 December 2026, before real-data model fitting or held-out scoring.** The primary data decision is provisional pending the gates in the [dataset card](DATASET_CARD.md). This document freezes the proposed EdNet study design. The synthetic and generic CSV runners use a separate single-event implementation. Real-data eligibility and fitted artifacts must be frozen before final evaluation. Assumptions that fail the audit require a dated amendment before test access.
 
 ## Question and estimand
 

@@ -58,6 +58,11 @@ def main() -> None:
         command.add_argument(
             "--recurrent", action="store_true", help="Include the optional CPU LSTM"
         )
+        command.add_argument(
+            "--calibrate",
+            action="store_true",
+            help="Fit sigmoid maps using reserved validation learners",
+        )
     local.add_argument("csv", type=Path)
     local.add_argument("--cohort", choices=("validation", "test"), default="validation")
     local.add_argument(
@@ -72,6 +77,8 @@ def main() -> None:
         parser.error("--seed must be non-negative")
 
     synthetic = args.command == "demo"
+    if not synthetic and args.calibrate and args.cohort != "test":
+        parser.error("--calibrate requires --cohort test")
     if args.recurrent:
         try:
             version("torch")
@@ -92,7 +99,12 @@ def main() -> None:
             else:
                 events = read_events(args.csv)
         report = evaluate(
-            events, seed=args.seed, synthetic=synthetic, cohort=cohort, recurrent=args.recurrent
+            events,
+            seed=args.seed,
+            synthetic=synthetic,
+            cohort=cohort,
+            recurrent=args.recurrent,
+            calibrate=args.calibrate,
         )
         report["provenance"] = {
             **_git_metadata(),

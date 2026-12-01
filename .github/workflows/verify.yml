@@ -34,7 +34,7 @@ jobs:
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .
       - run: uv run --locked pytest -q
-      - run: uv run --locked skillgraph demo --output runs/smoke.json
+      - run: uv run --locked skillgraph demo --calibrate --output runs/smoke.json
       - run: uv build --no-sources
 
   lab:
@@ -96,5 +96,15 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 20 "${PAGE_URL%/}/report.json" -o live-report.json
-          python3 -c 'import json; r = json.load(open("live-report.json")); assert r["dataset"] == "synthetic" and len(r["models"]) == 5 and r["replay"]'
+          base="${PAGE_URL%/}"
+          for attempt in {1..8}; do
+            if curl -fsS --max-time 15 "$base/?commit=$GITHUB_SHA" -o live-index.html &&
+               grep -Fq '<h1 id="page-title">Knowledge tracing lab</h1>' live-index.html &&
+               curl -fsS --max-time 15 "$base/report.json?commit=$GITHUB_SHA" -o live-report.json &&
+               python3 -c 'import json, os; r = json.load(open("live-report.json")); assert r["dataset"] == "synthetic" and len(r["models"]) == 5 and r["replay"] and r["provenance"]["commit"] == os.environ["GITHUB_SHA"]'; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The deployed lab did not serve the expected commit."
+          exit 1

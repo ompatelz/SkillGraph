@@ -2,15 +2,14 @@ import csv
 import hashlib
 import io
 import json
-from pathlib import Path
 import tempfile
 import unittest
 from contextlib import redirect_stderr
+from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
 from skillgraph import ednet_audit
-
 
 QUESTION_HEADER = ("question_id", "bundle_id", "correct_answer", "tags")
 INTERACTION_HEADER = ("timestamp", "solving_id", "question_id", "user_answer", "elapsed_time")
@@ -52,28 +51,38 @@ class TestEdNetAudit(unittest.TestCase):
                 archive.writestr(name, data)
 
     def run_audit(self, limit=10_000):
-        return ednet_audit.audit(self.interactions, self.contents, limit=limit, exclusions=INSPECTED)
+        return ednet_audit.audit(
+            self.interactions, self.contents, limit=limit, exclusions=INSPECTED
+        )
 
     def test_aggregate_quality_and_repeated_key_quarantine(self):
-        self.write_interactions([
-            ("KT1/u9830.csv", [
-                (200, 1, "q9110", "a", 10),
-                (201, 1, "q9110", "invalid-answer", 10),
-                (204, 1, "q9111", "b", 10),
-                (203, 2, "q9112", "c", ""),
-                (203, 3, "q9999", "a", 10),
-                (204, 4, "q9113", "c", 10),
-                (205, 5, "q9114", "c", 10),
-            ]),
-            ("KT1/u9831.csv", [(0, 1, "q9110", "a", 10), (206, 2, "q9110", "a", 10)]),
-            ("KT1/u9832.csv", [(207, 1, "q9110", "a", 10), (208, 1, "q9112", "a", 10)]),
-            ("KT1/u9833.csv", "unknown,schema\nquestion,pseudonym\n"),
-            ("KT1/u9834.csv", [(208, 1, "q9110", "a", 10)]),
-            ("duplicate/u9834.csv", [(209, 1, "q9110", "a", 10)]),
-            ("KT1/unrecognized.csv", []),
-        ])
+        self.write_interactions(
+            [
+                (
+                    "KT1/u9830.csv",
+                    [
+                        (200, 1, "q9110", "a", 10),
+                        (201, 1, "q9110", "invalid-answer", 10),
+                        (204, 1, "q9111", "b", 10),
+                        (203, 2, "q9112", "c", ""),
+                        (203, 3, "q9999", "a", 10),
+                        (204, 4, "q9113", "c", 10),
+                        (205, 5, "q9114", "c", 10),
+                    ],
+                ),
+                ("KT1/u9831.csv", [(0, 1, "q9110", "a", 10), (206, 2, "q9110", "a", 10)]),
+                ("KT1/u9832.csv", [(207, 1, "q9110", "a", 10), (208, 1, "q9112", "a", 10)]),
+                ("KT1/u9833.csv", "unknown,schema\nquestion,pseudonym\n"),
+                ("KT1/u9834.csv", [(208, 1, "q9110", "a", 10)]),
+                ("duplicate/u9834.csv", [(209, 1, "q9110", "a", 10)]),
+                ("KT1/unrecognized.csv", []),
+            ]
+        )
         report = self.run_audit()
-        self.assertEqual(report["archives"]["interactions_sha256"], hashlib.sha256(self.interactions.read_bytes()).hexdigest())
+        self.assertEqual(
+            report["archives"]["interactions_sha256"],
+            hashlib.sha256(self.interactions.read_bytes()).hexdigest(),
+        )
         self.assertEqual(report["selection"]["excluded_inspected_learners"], 3)
         self.assertEqual(report["selection"]["duplicate_learner_ids"], 1)
         self.assertEqual(report["selection"]["unreadable_selected_members"], 1)
@@ -113,10 +122,18 @@ class TestEdNetAudit(unittest.TestCase):
 
     def test_subset_hash_is_independent_of_archive_order(self):
         members = [
-            (f"KT1/u{10000 + index}.csv", [(200 + row, row + 1, "q9110", "a", 10) for row in range(index + 1)])
+            (
+                f"KT1/u{10000 + index}.csv",
+                [(200 + row, row + 1, "q9110", "a", 10) for row in range(index + 1)],
+            )
             for index in range(8)
         ]
-        ranked = sorted(range(8), key=lambda index: hashlib.sha256(f"skillgraph-v1:subset:42:u{10000 + index}".encode()).digest())
+        ranked = sorted(
+            range(8),
+            key=lambda index: hashlib.sha256(
+                f"skillgraph-v1:subset:42:u{10000 + index}".encode()
+            ).digest(),
+        )
         expected_rows = sum(index + 1 for index in ranked[:3])
         self.write_interactions(members)
         first = self.run_audit(limit=3)
@@ -129,11 +146,15 @@ class TestEdNetAudit(unittest.TestCase):
         self.write_interactions([("KT1/u9830.csv", [(200, 1, "q9110", "a", 10)])])
         with self.assertRaisesRegex(ednet_audit.AuditError, "prefix was unverified"):
             ednet_audit.audit(self.interactions, self.contents, limit=1)
-        digest = hashlib.sha256(self.interactions.read_bytes()[:ednet_audit.PREFIX_BYTES]).hexdigest()
+        digest = hashlib.sha256(
+            self.interactions.read_bytes()[: ednet_audit.PREFIX_BYTES]
+        ).hexdigest()
         with patch.object(ednet_audit, "PREFIX_SHA256", digest):
             report = ednet_audit.audit(self.interactions, self.contents, limit=10_000)
             with self.assertRaisesRegex(ednet_audit.AuditError, "three verified inspected members"):
-                ednet_audit.audit(self.interactions, self.contents, limit=1, exclusions={"KT1/u9830.csv"})
+                ednet_audit.audit(
+                    self.interactions, self.contents, limit=1, exclusions={"KT1/u9830.csv"}
+                )
         self.assertEqual(report["selection"]["exclusion_mode"], "release-prefix")
         self.assertEqual(report["selection"]["excluded_inspected_learners"], 3)
         self.assertEqual(report["interactions"]["rows"], 1)
@@ -141,9 +162,13 @@ class TestEdNetAudit(unittest.TestCase):
     def test_invalid_metadata_header_and_unknown_exclusion(self):
         self.write_interactions([("KT1/u9830.csv", [])])
         with self.assertRaisesRegex(ednet_audit.AuditError, "explicit exclusion"):
-            ednet_audit.audit(self.interactions, self.contents, limit=1, exclusions={"KT1/u9300.csv"})
+            ednet_audit.audit(
+                self.interactions, self.contents, limit=1, exclusions={"KT1/u9300.csv"}
+            )
         with ZipFile(self.contents, "w") as archive:
-            archive.writestr("contents/questions.csv", "question_id,question_id,correct_answer,tags\n")
+            archive.writestr(
+                "contents/questions.csv", "question_id,question_id,correct_answer,tags\n"
+            )
         with self.assertRaisesRegex(ednet_audit.AuditError, "CSV header"):
             self.run_audit()
 
@@ -158,17 +183,27 @@ class TestEdNetAudit(unittest.TestCase):
         self.assertEqual(error.exception.code, 2)
         self.assertEqual(self.interactions.read_bytes(), original)
         ednet_audit.main([*command, "--output", str(self.output)])
-        self.assertEqual(json.loads(self.output.read_text(encoding="utf-8"))["interactions"]["rows"], 1)
-        self.assertEqual(set(self.output.parent.iterdir()), {self.interactions, self.contents, self.output})
+        self.assertEqual(
+            json.loads(self.output.read_text(encoding="utf-8"))["interactions"]["rows"], 1
+        )
+        self.assertEqual(
+            set(self.output.parent.iterdir()), {self.interactions, self.contents, self.output}
+        )
 
     def test_truncated_zip_has_generic_error_and_no_report(self):
         self.interactions.write_bytes(b"PK\x03\x04not-a-complete-zip")
         stderr = io.StringIO()
         with redirect_stderr(stderr), self.assertRaises(SystemExit) as error:
-            ednet_audit.main([
-                "--interactions", str(self.interactions), "--contents", str(self.contents),
-                "--output", str(self.output),
-            ])
+            ednet_audit.main(
+                [
+                    "--interactions",
+                    str(self.interactions),
+                    "--contents",
+                    str(self.contents),
+                    "--output",
+                    str(self.output),
+                ]
+            )
         self.assertEqual(error.exception.code, 2)
         self.assertNotIn(str(self.interactions), stderr.getvalue())
         self.assertFalse(self.output.exists())
