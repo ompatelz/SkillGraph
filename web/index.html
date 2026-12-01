@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Inspect pre-response predictions and compare model evaluation on synthetic algebra practice.">
-  <meta name="theme-color" content="#f8f7f2">
+  <meta name="theme-color" content="#f2f5f6">
   <title>SkillGraph · Knowledge tracing lab</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="./chivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
 </head>
@@ -14,11 +15,11 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="shell masthead">
-      <a class="wordmark" href="#top"><img src="./favicon.svg" width="32" height="32" alt="">SkillGraph</a>
+      <a class="wordmark" href="#top" translate="no"><img src="./favicon.svg" width="30" height="30" alt="">SkillGraph</a>
       <nav aria-label="Lab sections">
         <a href="#replay">Replay</a>
         <a href="#evaluation">Evaluation</a>
-        <a href="#protocol">Protocol</a>
+        <a href="#protocol">Method</a>
       </nav>
     </div>
   </header>
@@ -26,12 +27,11 @@
   <main id="main" class="shell" tabindex="-1">
     <section class="intro" aria-labelledby="page-title">
       <div>
-        <p class="eyebrow dataset-label">Synthetic algebra practice</p>
         <h1 id="page-title">Knowledge tracing lab</h1>
-        <p class="intro-copy">Step through a simulated practice sequence. Compare what each model predicts before the answer, then reveal the observed response.</p>
+        <p class="intro-copy">Replay predictions and outcomes from simulated algebra practice.</p>
       </div>
       <dl id="run-meta" class="run-meta" hidden>
-        <div><dt>Run seed</dt><dd id="run-seed"></dd></div>
+        <div><dt>Seed</dt><dd id="run-seed"></dd></div>
         <div><dt>Replay events</dt><dd id="run-length"></dd></div>
       </dl>
     </section>
@@ -48,47 +48,49 @@
       <noscript><p class="noscript">Enable JavaScript to load the report and interact with the replay.</p></noscript>
 
       <div id="replay-content" hidden>
+        <div class="inspection">
+          <section class="prediction-panel" aria-labelledby="prediction-title">
+            <div class="plot-header">
+              <h3 id="prediction-title">Pre-response predictions</h3>
+              <p class="panel-description">Probability of a correct answer</p>
+            </div>
+            <ul id="predictions" class="prediction-list" aria-label="Model probabilities"></ul>
+            <p id="no-predictions" class="empty" hidden>No model predictions are available.</p>
+            <div id="probability-scale" class="probability-scale" aria-hidden="true" hidden>
+              <span></span><div><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><span></span>
+            </div>
+          </section>
+          <section class="exercise-panel" aria-labelledby="item-name">
+            <div class="exercise">
+              <p class="context-label">Selected exercise</p>
+              <h3 id="item-name"></h3>
+              <p id="item-prompt" class="item-prompt" hidden></p>
+              <div class="tags-line">
+                <span>Skill tags</span>
+                <ul id="skill-tags" class="skill-tags" aria-label="Skill tags"></ul>
+                <p id="no-skills" class="empty" hidden>None attached</p>
+              </div>
+            </div>
+            <div class="response">
+              <h4>Observed response</h4>
+              <p id="response-status" role="status">Hidden for this event.</p>
+              <button id="reveal" class="button primary" type="button" aria-expanded="false" aria-controls="response-status"><span id="reveal-label">Reveal response</span><span aria-hidden="true">↓</span></button>
+            </div>
+          </section>
+        </div>
         <div class="timeline">
-          <label class="sr-only" for="step-range">Practice timeline</label>
           <div class="timeline-scale">
-            <input id="step-range" type="range" min="1" max="1" value="1" step="1">
-            <div class="timeline-ends" aria-hidden="true"><span>First event</span><span>Last event</span></div>
+            <label for="step-range">Practice timeline</label>
+            <input id="step-range" type="range" min="1" max="1" value="1" step="1" name="event" autocomplete="off">
+            <div class="timeline-ends" aria-hidden="true"><span>First attempt</span><span>Last attempt</span></div>
           </div>
           <div class="timeline-actions" role="group" aria-label="Step controls">
-            <button id="previous" class="button" type="button" aria-label="Previous event"><span aria-hidden="true">←</span> Prev</button>
+            <button id="previous" class="button" type="button" aria-label="Previous event"><span aria-hidden="true">←</span> Previous</button>
             <button id="next" class="button" type="button" aria-label="Next event">Next <span aria-hidden="true">→</span></button>
           </div>
           <p id="step-announcement" class="sr-only" role="status"></p>
         </div>
 
-        <div class="inspection">
-          <section class="prediction-panel" aria-labelledby="prediction-title">
-            <h3 id="prediction-title">Pre-response predictions</h3>
-            <p class="panel-description">Probability of a correct response</p>
-            <ul id="predictions" class="prediction-list" aria-label="Model probabilities"></ul>
-            <p id="no-predictions" class="empty" hidden>No models are available for this report.</p>
-            <div id="probability-scale" class="probability-scale" aria-hidden="true" hidden>
-              <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
-            </div>
-          </section>
-          <section class="skill-panel" aria-labelledby="skill-title">
-            <h3 id="skill-title">Item to skills</h3>
-            <p class="panel-description">Tags attached to the selected item</p>
-            <div class="skill-map">
-              <div class="item-node"><span class="eyebrow">Practice item</span><p id="item-name"></p></div>
-              <ul id="skill-tags" class="skill-tags" aria-label="Skill tags"></ul>
-              <p id="no-skills" class="empty" hidden>No skill tags for this item.</p>
-            </div>
-          </section>
-        </div>
-
-        <div class="response">
-          <div>
-            <h3>Observed response</h3>
-            <p id="response-status" role="status">Hidden for this event.</p>
-          </div>
-          <button id="reveal" class="button primary" type="button" aria-expanded="false" aria-controls="response-status"><span id="reveal-label">Reveal response</span> <span aria-hidden="true">↗</span></button>
-        </div>
       </div>
     </section>
 
@@ -96,14 +98,15 @@
       <header class="section-heading">
         <div>
           <h2 id="evaluation-title">Held-out evaluation</h2>
-          <p>Compare model metrics on the synthetic test split.</p>
         </div>
-        <a class="text-link" href="#protocol">Read the protocol <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href="#protocol">How it works</a>
       </header>
       <p id="evaluation-message" class="empty" hidden></p>
       <div id="evaluation-content" hidden>
         <dl id="split-counts" class="split-counts" aria-label="Dataset splits"></dl>
-        <div id="model-evaluation" hidden>
+        <div id="model-evaluation" class="evaluation-grid" hidden>
+          <div class="score-panel">
+          <h3>Model scores</h3>
           <table class="metrics-table" aria-describedby="metrics-note">
             <caption class="sr-only">Overall test metrics by model</caption>
             <colgroup><col class="model-column"><col><col><col></colgroup>
@@ -133,18 +136,43 @@
               <tbody id="slices-body"></tbody>
             </table>
           </details>
+          </div>
+          <section id="calibration-panel" class="calibration-panel" aria-labelledby="calibration-title" hidden>
+            <div class="calibration-header">
+              <h3 id="calibration-title">Probability calibration</h3>
+              <label class="sr-only" for="calibration-model">Calibration model</label>
+              <select id="calibration-model" name="calibration-model"></select>
+            </div>
+            <p class="panel-description">Do predicted chances match observed outcomes?</p>
+            <div class="calibration-frame" aria-hidden="true">
+              <span class="observed-label">Observed</span>
+              <div class="calibration-y"><span>100%</span><span>50%</span><span>0%</span></div>
+              <div class="calibration-plot"><div id="calibration-points"></div></div>
+              <div class="calibration-x"><span>0%</span><span>50%</span><span>100%</span></div>
+              <span class="predicted-label">Predicted</span>
+            </div>
+            <p class="metrics-note">The diagonal shows perfect agreement. Larger dots contain more events.</p>
+            <details class="slice-details">
+              <summary>Calibration data</summary>
+              <table class="metrics-table">
+                <caption id="calibration-caption" class="sr-only"></caption>
+                <thead><tr><th scope="col">Predicted</th><th scope="col">Observed</th><th scope="col">Events</th></tr></thead>
+                <tbody id="calibration-bins"></tbody>
+              </table>
+            </details>
+          </section>
         </div>
       </div>
     </section>
 
     <section id="protocol" class="protocol" aria-labelledby="protocol-title">
       <div>
-        <h2 id="protocol-title">Research protocol</h2>
-        <p>Review the simulation, how events are split, and how the models are evaluated. All practice shown here is synthetic.</p>
+        <h2 id="protocol-title">Research method</h2>
+        <p>Train and test on separate learners. Each prediction uses the selected exercise and the answers available before it.</p>
       </div>
       <div class="protocol-links">
-        <a class="text-link" href="https://github.com/ompatelz/SkillGraph#readme">Project README <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="https://github.com/ompatelz/SkillGraph/blob/main/docs/PROTOCOL.md">Evaluation protocol <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="https://github.com/ompatelz/SkillGraph#readme">Project README</a>
+        <a class="text-link" href="https://github.com/ompatelz/SkillGraph/blob/main/docs/PROTOCOL.md">Evaluation protocol</a>
       </div>
     </section>
   </main>

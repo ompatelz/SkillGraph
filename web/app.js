@@ -32,6 +32,13 @@ function isProbability(value) {
   return Number.isFinite(value) && value >= 0 && value <= 1;
 }
 
+function calibrationBins(model) {
+  const bins = Array.isArray(model.calibration) ? model.calibration : [];
+  return bins.filter((bin) => isRecord(bin)
+    && isCount(bin.events) && bin.events > 0
+    && isProbability(bin.mean_prediction) && isProbability(bin.observed_rate));
+}
+
 function isModel(model) {
   return isRecord(model)
     && isLabel(model.id)
@@ -50,6 +57,8 @@ function isModel(model) {
 function isEvent(event) {
   return isRecord(event)
     && isLabel(event.item_id)
+    && (event.item_label == null || isLabel(event.item_label))
+    && (event.prompt == null || isLabel(event.prompt))
     && Array.isArray(event.skill_ids)
     && event.skill_ids.every(isLabel)
     && (event.correct === 0 || event.correct === 1)
@@ -147,7 +156,10 @@ async function loadReport() {
     return;
   }
 
-  currentStep = 0;
+  const step = Number(new URL(location.href).searchParams.get("event"));
+  currentStep = Number.isSafeInteger(step) && step > 0 && step <= report.replay.length
+    ? step - 1
+    : 0;
   responseShown = false;
   const range = byId("step-range");
   range.max = report.replay.length;
@@ -208,7 +220,7 @@ function renderStep(announcement) {
   const range = byId("step-range");
   const position = total > 1 ? (currentStep / (total - 1)) * 100 : 0;
   const count = "Event " + integerFormat.format(eventNumber) + " of " + integerFormat.format(total);
-  const itemName = displayName(event.item_id);
+  const itemName = event.item_label ?? displayName(event.item_id);
 
   range.value = eventNumber;
   range.style.setProperty("--position", position + "%");
@@ -217,6 +229,8 @@ function renderStep(announcement) {
   byId("previous").setAttribute("aria-disabled", String(currentStep === 0));
   byId("next").setAttribute("aria-disabled", String(eventNumber === total));
   byId("item-name").textContent = itemName;
+  byId("item-prompt").textContent = event.prompt ?? "";
+  byId("item-prompt").hidden = !event.prompt;
 
   const skills = event.skill_ids.map((skill) => {
     const tag = node("li");
@@ -239,6 +253,10 @@ function goToStep(index, announcement) {
   currentStep = index;
   responseShown = false;
   renderStep(announcement);
+  const url = new URL(location.href);
+  if (index === 0) url.searchParams.delete("event");
+  else url.searchParams.set("event", index + 1);
+  history.replaceState(history.state, "", url);
 }
 
 function modelRow(model) {
@@ -263,6 +281,31 @@ function renderSlices() {
     return row;
   });
   byId("slices-body").replaceChildren(...rows);
+}
+
+function renderCalibration(models) {
+  const model = models.get(byId("calibration-model").value);
+  const bins = calibrationBins(model);
+  const largestBin = Math.max(...bins.map((bin) => bin.events));
+  const points = bins.map((bin) => {
+    const point = node("span", undefined, "calibration-point");
+    point.style.setProperty("--x", bin.mean_prediction * 100 + "%");
+    point.style.setProperty("--y", bin.observed_rate * 100 + "%");
+    point.style.setProperty("--size", 6 + 13 * Math.sqrt(bin.events / largestBin) + "px");
+    return point;
+  });
+  const rows = bins.map((bin) => {
+    const row = node("tr");
+    row.append(
+      node("td", probabilityFormat.format(bin.mean_prediction)),
+      node("td", probabilityFormat.format(bin.observed_rate)),
+      node("td", integerFormat.format(bin.events)),
+    );
+    return row;
+  });
+  byId("calibration-points").replaceChildren(...points);
+  byId("calibration-bins").replaceChildren(...rows);
+  byId("calibration-caption").textContent = model.label + " calibration bins";
 }
 
 function renderEvaluation() {
@@ -296,6 +339,22 @@ function renderEvaluation() {
     byId("slice-model").replaceChildren(...options);
     renderSlices();
     byId("slice-details").hidden = false;
+  }
+
+  const modelsWithBins = new Map(report.models
+    .filter((model) => calibrationBins(model).length > 0)
+    .map((model) => [model.id, model]));
+  if (modelsWithBins.size > 0) {
+    const select = byId("calibration-model");
+    select.replaceChildren(...Array.from(modelsWithBins.values(), (model) => {
+      const option = node("option", model.label);
+      option.value = model.id;
+      return option;
+    }));
+    if (modelsWithBins.has("history")) select.value = "history";
+    select.onchange = () => renderCalibration(modelsWithBins);
+    renderCalibration(modelsWithBins);
+    byId("calibration-panel").hidden = false;
   }
 }
 

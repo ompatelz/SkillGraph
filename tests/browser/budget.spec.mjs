@@ -11,7 +11,8 @@ test("keeps the synthetic lab under the transfer budget with no third-party requ
   const origin = new URL(page.url()).origin;
   expect([...urls].every((url) => new URL(url).origin === origin)).toBe(true);
   const responses = await Promise.all(
-    ["/", "/styles.css", "/app.js", "/favicon.svg", "/report.json"].map((path) => request.get(path)),
+    ["/", "/styles.css", "/app.js", "/favicon.svg", "/report.json", "/chivo-latin.woff2"]
+      .map((path) => request.get(path)),
   );
   expect(responses.every((response) => response.ok())).toBe(true);
   const bodies = await Promise.all(responses.map((response) => response.body()));
