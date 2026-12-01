@@ -12,7 +12,7 @@ recurrent = ["torch>=2.8,<3"]
 skillgraph = "skillgraph.cli:main"
 
 [build-system]
-requires = ["hatchling==1.29.0"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [dependency-groups]
