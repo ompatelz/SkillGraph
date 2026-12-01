@@ -1,4 +1,4 @@
-"""Adapter for the corrected, collapsed 2009–2010 ASSISTments Skill Builder CSV."""
+"""Adapter for the corrected, collapsed 2009-2010 ASSISTments Skill Builder CSV."""
 
 import csv
 from dataclasses import replace

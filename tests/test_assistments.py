@@ -12,7 +12,7 @@ def test_read_assistments_projects_and_orders_eligible_events(tmp_path: Path) ->
     path = tmp_path / "assistments.csv"
     path.write_text(
         HEADER
-        + "20,b,item-2,NA,1,1,ignored – Windows-1252\n"
+        + "20,b,item-2,NA,1,1,ignored \u2013 Windows-1252\n"
         + "10,a,item-1,8,0,1,ignored\n"
         + "2,,unrelated,99,invalid,0,scaffold sharing an order ID\n"
         + "2,a,item-1,4_3_4,1,1,ignored\n"
