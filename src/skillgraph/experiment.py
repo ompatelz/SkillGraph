@@ -12,6 +12,7 @@ from skillgraph.calibration import SigmoidCalibrator, calibration_subset
 from skillgraph.events import Event
 from skillgraph.metrics import paired_interval, summarize
 from skillgraph.splits import split_by_learner
+from skillgraph.synthetic import ITEM_DETAILS
 
 MODEL_LABELS = {
     "global": "Global prior",
@@ -109,6 +110,7 @@ def evaluate(
             replay.append(
                 {
                     "item_id": event.item_id,
+                    **ITEM_DETAILS.get(event.item_id, {}),
                     "skill_ids": list(event.skill_ids),
                     "correct": event.correct,
                     "probabilities": {key: float(values[index]) for key, values in scores.items()},

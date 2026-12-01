@@ -14,7 +14,7 @@ uv run --locked skillgraph demo --output web/report.json
 uv run --locked python -m http.server 41373 --bind 127.0.0.1 --directory web
 ```
 
-Open `http://127.0.0.1:41373`. Inspect a step's predictions and reveal the simulated outcome. The skill map shows the exercise's tags. The evaluation compares models on the same held-out learner events.
+Open `http://127.0.0.1:41373`. Inspect a step's predictions and reveal the simulated outcome. The exercise panel shows its skill tags. Evaluation compares models on the same held-out learner events and plots predicted versus observed rates.
 
 To include the compact CPU recurrent model, generate the report with:
 
@@ -79,4 +79,4 @@ npx playwright install chromium
 npm test
 ```
 
-GitHub Actions runs Python checks on Linux and Windows, trains the optional recurrent model on Linux, and checks the generated lab in Chromium. The workflow archives the lab for every successful run. The main-branch deployment job publishes only the synthetic lab after the checks pass, using the repository's GitHub Actions Pages source.
+GitHub Actions runs Python checks on Linux and Windows, trains the optional recurrent model on Linux, and checks the generated lab in Chrome. The workflow archives the lab for every successful run. The main-branch deployment job publishes only the synthetic lab after the checks pass, using the repository's GitHub Actions Pages source.

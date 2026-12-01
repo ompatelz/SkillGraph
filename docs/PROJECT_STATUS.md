@@ -6,7 +6,7 @@
 | --- | --- |
 | Experiment | Seed 42 generated 5,768 responses for 240 simulated learners. The default 70/15/15 learner split placed 871 responses from 36 learners in the test cohort. Five CPU models produced a probability for every test event. |
 | Reproducibility | The lockfile fixes dependencies, including the optional CPU recurrent model. Local checks covered causal prediction, learner resets, multi-skill deduplication, unknowns, masked sequence padding, evaluation, and report privacy. |
-| Browser | Eight Chromium tests exercise the replay, keyboard activation, four mobile and tablet widths, recovery from a missing report, synthetic-only display, and a 100 KiB payload budget. The five page assets total about 54 KiB before compression. |
+| Browser | Nine Chromium tests exercise the replay, keyboard activation, four mobile and tablet widths, calibration bins, direct links to an event, retry, synthetic-only display, and a 100 KiB payload budget. |
 | Delivery | The lab is live on GitHub Pages. GitHub Actions verified Linux, Windows, the recurrent-model smoke, and Chromium before deploying. [Live lab](https://ompatelz.github.io/SkillGraph/) · [First production run](https://github.com/ompatelz/SkillGraph/actions/runs/46669527499) |
 | Research | Both official EdNet archives were hashed, and the offline audit parsed 1,258,911 rows from the predeclared subset of 10,000 learners. The [dataset card](DATASET_CARD.md) records counts and remaining timing limitations. |
 | ASSISTments | The corrected file is technically accessible and the adapter passed tests on authored examples. E-TRIALS lists written-agreement conditions. Further use awaits clarification for that release. |
