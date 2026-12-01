@@ -79,4 +79,4 @@ npx playwright install chromium
 npm test
 ```
 
-GitHub Actions runs Python checks on Linux and Windows, trains the optional recurrent model on Linux, and checks the generated lab in Chromium. The workflow archives the lab for every successful run. The main-branch deployment job publishes only the synthetic lab after the checks pass, using the repository's GitHub Actions Pages source.
+GitHub Actions runs Python checks on Linux and Windows, trains the optional recurrent model on Linux, and checks the generated lab in Chrome. The workflow archives the lab for every successful run. The main-branch deployment job publishes only the synthetic lab after the checks pass, using the repository's GitHub Actions Pages source.

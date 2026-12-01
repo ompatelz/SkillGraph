@@ -8,6 +8,7 @@ export default defineConfig({
   workers: 2,
   use: {
     baseURL: `http://127.0.0.1:${port}`,
+    channel: process.env.SKILLGRAPH_BROWSER_CHANNEL || undefined,
     trace: "retain-on-failure",
   },
   webServer: {
